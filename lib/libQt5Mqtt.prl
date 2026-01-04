@@ -1,0 +1,6 @@
+QMAKE_PRL_BUILD_DIR = /home/book/桌面/mqtt/build-qtmqtt-100ask-Debug/src/mqtt
+QMAKE_PRO_INPUT = mqtt.pro
+QMAKE_PRL_TARGET = libQt5Mqtt.so.5.12.8
+QMAKE_PRL_CONFIG = lex yacc debug depend_includepath testcase_targets import_plugins import_qpa_plugin qt_build_extra file_copies qmake_use qt warn_on link_prl incremental nostrip cross_compile shared linux unix posix gcc cross_compile compile_examples enable_new_dtags largefile neon prefix_build force_independent force_bootstrap utf8_source create_prl link_prl prepare_docs qt_docs_targets no_private_qt_headers_warning QTDIR_build qt_example_installs exceptions_off testcase_exceptions explicitlib warning_clean debug qml_debug c++11 relative_qt_rpath qmake_cache target_qt c++11 strict_c++ c++14 c++1z c99 c11 hide_symbols split_incpath qt_install_headers need_fwd_pri qt_install_module create_cmake compiler_supports_fpmath create_pc create_libtool have_target dll debug_info thread moc resources
+QMAKE_PRL_VERSION = 5.12.8
+QMAKE_PRL_LIBS = -latomic /home/book/100ask_imx6ull_mini-sdk/Buildroot_2020.02.x/output/host/arm-buildroot-linux-gnueabihf/sysroot/usr/lib/libQt5Network.so /home/book/100ask_imx6ull_mini-sdk/Buildroot_2020.02.x/output/host/arm-buildroot-linux-gnueabihf/sysroot/usr/lib/libQt5Core.so -lpthread -lrt -lpthread -ldl
