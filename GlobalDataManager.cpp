@@ -36,7 +36,7 @@ void GlobalDataManager::initializeData()
             QVariantMap{{"type", "SliderCard"},{"icon", "qrc:/icon/dengpao.svg"}, {"iconcolor", "#FEF9C3"},{"name", "主灯"},{"centertext", 50},{"isOn", false},{"deviceId", "Light"}},
             QVariantMap{{"type", "ButtonCard"},{"icon", "qrc:/icon/xuehua.svg"}, {"iconcolor", "#DBEAFE"},{"lbuttontext", "-"},{"rbuttontext", "+"},{"centertext", 25},{"suffix", "℃"},{"name", "空调"},{"isOn", false},{"deviceId", "air"}},
             QVariantMap{{"type", "SliderCard"},{"icon", "qrc:/icon/chuanglian.svg"}, {"iconcolor", "#FEF3C7"},{"name", "窗帘"},{"centertext", 50},{"isOn", false},{"deviceId", "curtain"}},
-            QVariantMap{{"type", "ButtonCard"},{"icon", "qrc:/icon/yinle.svg"}, {"iconcolor", "#F3E8FF"},{"lbuttontext", "-"},{"rbuttontext", "+"},{"centertext", 0},{"suffix", ""},{"name", "音乐"},{"isOn", false},{"deviceId", "music"}}
+            QVariantMap{{"type", "SliderCard"},{"icon", "qrc:/icon/yinle.svg"}, {"iconcolor", "#F3E8FF"},{"name", "音乐"},{"centertext", 50},{"isOn", false},{"deviceId", "music"}}
         }}
     };
     

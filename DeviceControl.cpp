@@ -26,6 +26,8 @@ DeviceControl::DeviceControl(QObject *parent) : QObject(parent)
     sht31fd = open("/dev/sht31", O_RDWR);
     sg90fd = open("/dev/sg90",O_RDWR);
     fan_fd = open("/dev/fan",O_RDWR);
+    // 设置音频文件
+    musicPlayer->setMedia(QUrl::fromLocalFile("/mnt/music.mp3"));
     // 定时调用sht31获取数据
     QTimer *sht31Timer = new QTimer(this);
     connect(sht31Timer, &QTimer::timeout, this, &DeviceControl::sht31control);
@@ -209,6 +211,7 @@ void DeviceControl::motorcontrol(QString roomName,bool isOn)
         perror("open");
         return;
     }
+    
     // 获取前端风扇的数值（单一客厅空调测试，speed不超过30）
     QVariantList list = m_globalDataManager->m_roomData[roomName]["deviceList"].toList();
     // 获取房间风扇的信息
@@ -231,6 +234,28 @@ void DeviceControl::motorcontrol(QString roomName,bool isOn)
     }
 }
 
+// 音乐播放设置
+void DeviceControl::musiccontrol(QString roomName,bool isOn)
+{
+    if(isOn)
+    {
+        // 打开播放器获取音量大小
+        QVariantList list = m_globalDataManager->m_roomData[roomName]["deviceList"].toList();
+        // 获取房间风扇的信息
+        QVariantMap item  = list[3].toMap();
+        int volume = item["centertext"].toInt();
+        musicPlayer->setVolume(volume);
+        qDebug() << "musicPlayer->volume:" << musicPlayer->volume();
+        if(!musicPlayer->state())
+        {
+            musicPlayer->play();
+            qDebug() << "音乐播放";
+        }
+    }else{
+        musicPlayer->stop();
+        qDebug() << "音乐停止";
+    }
+}
 
 
 // 设备控制函数,获取对应房间的信息
@@ -248,6 +273,10 @@ void DeviceControl::DeviceControlFunction(QString roomName,bool isOn,QString dev
     else if(deviceId == "air")
     {
         motorcontrol(roomName,isOn);
+    }
+    else if(deviceId == "music")
+    {
+        musiccontrol(roomName,isOn);
     }
     else
     {

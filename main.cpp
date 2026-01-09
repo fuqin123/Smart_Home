@@ -21,11 +21,6 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
     
-    QFont defaultFont  = QGuiApplication::font();
-    qDebug() << "Default font family:" << defaultFont.family();
-    qDebug() << "Default font point size:" << defaultFont.pointSize();
-    qDebug() << "Default font pixel size:" << defaultFont.pixelSize();
-
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
                      &app, [](QObject *obj, const QUrl &objUrl) {
         if (!obj) {

@@ -13,6 +13,8 @@
 #include <QTimer>
 #include <QThread>
 #include <QStringList>
+#include <QMediaPlayer>
+
 #include "uart.h"
 #include "GlobalDataManager.h"
 class DeviceControl:public QObject
@@ -33,6 +35,7 @@ public slots:
     void sht31control();
     void sg90control(QString roomName,bool isOn);
     void motorcontrol(QString roomName,bool isOn);
+    void musiccontrol(QString roomName,bool isOn);
     // 数据更改工具函数
     void updateFunValue(GlobalDataManager *mgr,
                         const QString &room,
@@ -48,4 +51,5 @@ public:
     int sht31fd = -1;
     int sg90fd = -1;
     int fan_fd = -1;
+    QMediaPlayer *musicPlayer = new QMediaPlayer();
 };
