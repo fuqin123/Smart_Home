@@ -1,4 +1,4 @@
-QT += quick svg multimedia multimediawidgets multimedia serialport
+QT += quick svg multimedia multimediawidgets multimedia serialport sql
 CONFIG += c++11
 
 # The following define makes your compiler emit warnings if you use
@@ -19,7 +19,8 @@ SOURCES += \
     WeatherHelper.cpp \ 
     DeviceControl.cpp \
     mqttconnection.cpp \
-    uart.cpp
+    uart.cpp \
+    sqlconnect.cpp
 
 RESOURCES += qml.qrc 
 
@@ -42,8 +43,8 @@ HEADERS += \
     WeatherHelper.h \
     DeviceControl.h  \
     mqttconnection.h \
-    uart.h
-    
+    uart.h \
+    sqlconnect.h
 
 unix:!macx: LIBS += -L$$PWD/lib/ -lQt5Mqtt
 

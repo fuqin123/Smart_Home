@@ -31,7 +31,7 @@ DeviceControl::DeviceControl(QObject *parent) : QObject(parent)
     // 定时调用sht31获取数据
     QTimer *sht31Timer = new QTimer(this);
     connect(sht31Timer, &QTimer::timeout, this, &DeviceControl::sht31control);
-    sht31Timer->setInterval( 10 * 60 * 1000); // 每30分钟调用一次
+    sht31Timer->setInterval( 10 * 60 * 1000); // 每10分钟调用一次
     sht31Timer->start();
 }
 
@@ -87,7 +87,7 @@ void DeviceControl::voiceledcontrol(QByteArray data)
     qDebug() << "voiceledcontrol:data = " << data[0] << data[1] << data[2];
 
     QStringList roomNameList = {"livingroom", "bedroom", "kitchen", "bathroom", "study"};
-    QStringList deviceIdList = {"Light", "air", "curtain", "music", "bingxiang", "fengshan", "nuandeng"};
+    QStringList deviceIdList = {"Light", "air", "curtain", "music"};
     QStringList isOnList = {"false", "true"};
 
     int roomIndex = data[0] - '0';
@@ -100,13 +100,20 @@ void DeviceControl::voiceledcontrol(QByteArray data)
         qDebug() << "索引越界，忽略指令";
         return;
     }
-
     QString roomName = roomNameList[roomIndex];
     bool isOn = (isOnIndex == 1);  // "false"=0, "true"=1
     QString deviceId = deviceIdList[deviceIndex];
-
-    ledcontrol(isOn);
-    leduichange(roomName, isOn, deviceId,0);
+    int centertext = 0;
+    // 获取语音输入设备的centertext值
+    QVariantList list = m_globalDataManager->m_roomData[roomName]["deviceList"].toList();
+    for(int i = 0; i < list.size(); ++i)
+    {
+        QVariantMap map = list[i].toMap();
+        if (map["deviceId"].toString() == deviceId) {
+            centertext = map["centertext"].toInt();
+        }
+    }
+    leduichange(roomName, isOn, deviceId,centertext);
 }
 
 // 更改前端led控制
@@ -144,18 +151,18 @@ void DeviceControl::sht31control()
     QString humi = QString::number(buf[1] / 1000) + "%";
 
     updateFunValue(m_globalDataManager, "livingroom", 0, temp);
-    updateFunValue(m_globalDataManager, "bedroom",   0, temp);
+/*     updateFunValue(m_globalDataManager, "bedroom",   0, temp);
     updateFunValue(m_globalDataManager, "kitchen",   0, temp);
     updateFunValue(m_globalDataManager, "bathroom",  0, temp);
-    updateFunValue(m_globalDataManager, "study",     0, temp);
+    updateFunValue(m_globalDataManager, "study",     0, temp); */
 
     updateFunValue(m_globalDataManager, "livingroom", 1, humi);
-    updateFunValue(m_globalDataManager, "bedroom",   1, humi);
+/*     updateFunValue(m_globalDataManager, "bedroom",   1, humi);
     updateFunValue(m_globalDataManager, "kitchen",   1, humi);
     updateFunValue(m_globalDataManager, "bathroom",  1, humi);
-    updateFunValue(m_globalDataManager, "study",     1, humi);
+    updateFunValue(m_globalDataManager, "study",     1, humi); */
 
-    qDebug() << temp << humi;
+    //qDebug() << temp << humi;
     //qDebug() << m_globalDataManager->m_roomData["livingroom"]["funData"].toList()[0].toMap()["value"];
     //qDebug() << m_globalDataManager->m_roomData["livingroom"]["funData"].toList()[1].toMap()["value"];
     emit m_globalDataManager->livingroomDataChanged("livingroom",true,"sht31",-1);
@@ -245,7 +252,7 @@ void DeviceControl::musiccontrol(QString roomName,bool isOn)
         QVariantMap item  = list[3].toMap();
         int volume = item["centertext"].toInt();
         musicPlayer->setVolume(volume);
-        qDebug() << "musicPlayer->volume:" << musicPlayer->volume();
+        //qDebug() << "musicPlayer->volume:" << musicPlayer->volume();
         if(!musicPlayer->state())
         {
             musicPlayer->play();

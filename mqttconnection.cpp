@@ -65,9 +65,21 @@ void MqttConnection::publishdata(QString roomName,bool isOn,QString deviceId,int
     {
         // 获取当前设备的属性
         //QJsonDocument doc = Buildjsondata(roomName,isOn,deviceId,centertext);
+        // 同时获取房间的温湿度一并更新
         QJsonObject doc;
+            // 先获取温湿度
+        QVariantList list = m_globalDataManager->m_roomData[roomName]["funData"].toList();
+        // 获取基础的每个界面的温湿度以及亮度
+        QVariantMap item  = list[0].toMap();
+        QString value = item["value"].toString();
+        int temperature = std::stoi(value.toStdString());   
+        item = list[1].toMap();
+        value = item["value"].toString();
+        int humidity = std::stoi(value.toStdString());
         doc["from"] = "device_home";
         doc["room"] = roomName;
+        doc["temperature"] = temperature;
+        doc["humidity"] = humidity;
         doc["device"] = deviceId;
         doc["state"] = isOn;
         doc["value"] = centertext;
