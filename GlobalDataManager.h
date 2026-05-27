@@ -5,6 +5,8 @@
 #include <QVariant>
 #include <QMap>
 #include <QDebug>
+#include "sqlconnect.h"
+
 class GlobalDataManager : public QObject
 {
     Q_OBJECT
@@ -71,10 +73,16 @@ public:
     static GlobalDataManager* m_instance;
     void initializeData();
     
+    // 从数据库加载设备状态
+    void loadDeviceStatesFromDB();
+    
     QMap<QString, QVariantMap> m_roomData;  // 所有房间数据
     QVariantMap m_deviceStates;             // 设备状态
     QVariantMap m_userSettings;             // 用户设置
     QVariantMap m_weatherData;              // 天气数据
+    
+private:
+    SqlConnect m_sqlConnect;  // 数据库连接对象
 };
 
 #endif // GLOBALDATAMANAGER_H

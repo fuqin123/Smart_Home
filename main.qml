@@ -143,9 +143,6 @@ Window {
                     model:
                     [
                         [
-                            "能源统计","qrc:/icon/nengyuanzhannengyuantongji.svg"
-                        ],
-                        [
                             "房外监控","qrc:/icon/jiankong.svg"
                         ],
                         [

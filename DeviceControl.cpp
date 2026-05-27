@@ -31,7 +31,7 @@ DeviceControl::DeviceControl(QObject *parent) : QObject(parent)
     // 定时调用sht31获取数据
     QTimer *sht31Timer = new QTimer(this);
     connect(sht31Timer, &QTimer::timeout, this, &DeviceControl::sht31control);
-    sht31Timer->setInterval( 10 * 60 * 1000); // 每10分钟调用一次
+    sht31Timer->setInterval( 0.5 * 60 * 1000); // 每10分钟调用一次
     sht31Timer->start();
 }
 
@@ -144,11 +144,13 @@ void DeviceControl::sht31control()
         return;
     }
     // 读取sht31数据
-    int32_t buf[2];
+    uint16_t buf[2];
     // 从sht31读取数据
     read(sht31fd,buf,sizeof(buf));
-    QString temp = QString::number(buf[0] / 1000) + "℃";
-    QString humi = QString::number(buf[1] / 1000) + "%";
+    float tem = -45.0f + (175.0f * buf[0] / 65535.0f);
+    float hum = 100.0f * buf[1] / 65535.0f;
+    QString temp = QString::number(int(tem)) + "℃";
+    QString humi = QString::number(int(hum)) + "%";
 
     updateFunValue(m_globalDataManager, "livingroom", 0, temp);
 /*     updateFunValue(m_globalDataManager, "bedroom",   0, temp);

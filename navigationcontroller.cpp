@@ -13,7 +13,6 @@ NavigationController::NavigationController(QQmlApplicationEngine *engine, QObjec
         QStringLiteral("qrc:/kitchen.qml"),    // 2 厨房
         QStringLiteral("qrc:/bathroom.qml"),        // 3 浴室
         QStringLiteral("qrc:/study.qml"),           // 4 书房
-        QStringLiteral("qrc:/energy.qml"),          // 5 能源统计
         QStringLiteral("qrc:/monitoring.qml"),      // 6 自动化
         QStringLiteral("qrc:/setting.qml")         // 7 系统设置
     };

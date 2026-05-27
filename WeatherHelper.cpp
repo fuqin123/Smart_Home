@@ -16,7 +16,7 @@ WeatherHelper* WeatherHelper::instance()
 }
 
 // 免费接口：重庆黔江城市码 101041300
-//QUrl url("https://t.weather.itboy.net/api/weather/city/101041300");
+//QUrl url("https://t.weather.itboy.net/api/weather/city/101271101");
 WeatherHelper::WeatherHelper(QObject *parent)
     : QObject(parent)
 {
@@ -34,7 +34,7 @@ WeatherHelper::WeatherHelper(QObject *parent)
 void WeatherHelper::refresh()
 {
     QNetworkRequest Request;
-    Request.setUrl(QUrl("http://t.weather.sojson.com/api/weather/city/101041300"));
+    Request.setUrl(QUrl("http://t.weather.sojson.com/api/weather/city/101271101"));
     QSslConfiguration config = QSslConfiguration::defaultConfiguration();
     config.setProtocol(QSsl::AnyProtocol);
     config.setPeerVerifyMode(QSslSocket::VerifyNone);

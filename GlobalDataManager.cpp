@@ -22,7 +22,7 @@ void GlobalDataManager::initializeData()
         {"funData", QVariantList{
             QVariantMap{{"icon", "qrc:/icon/wendu.svg"}, {"title", "当前温度"}, {"value", "25℃"}, {"iconcolor", "#DBEAFE"}},
             QVariantMap{{"icon", "qrc:/icon/shidu.svg"}, {"title", "当前湿度"}, {"value", "52%"}, {"iconcolor", "#D9F8E3"}},
-            QVariantMap{{"icon", "qrc:/icon/chatou.svg"}, {"title", "活跃设备"}, {"value", "8台"}, {"iconcolor", "#F1E6FD"}}
+            QVariantMap{{"icon", "qrc:/icon/chatou.svg"}, {"title", "活跃设备"}, {"value", "4台"}, {"iconcolor", "#F1E6FD"}}
         }},
         {"sceneList", QVariantList{
             QVariantMap{{"text", "回家模式"}, {"icon", "qrc:/icon/dengpao.svg"}, {"color", "#FEF9C3"},{"isOn", false},{"statusText", "未启用"}},
@@ -126,6 +126,9 @@ void GlobalDataManager::initializeData()
         }}
     };
     
+    // 从数据库加载设备状态，替换初始数据
+    loadDeviceStatesFromDB();
+   
    // 初始化设备状态
 /*     m_deviceStates = {
         {"livingroom.light", true},
@@ -160,6 +163,56 @@ QVariant GlobalDataManager::studyData() const { return m_roomData["study"]; }
 QVariant GlobalDataManager::userSettings() const { return m_userSettings; }
 QVariant GlobalDataManager::weatherData() const { return m_weatherData; } */
 
+// 从数据库加载设备状态
+void GlobalDataManager::loadDeviceStatesFromDB()
+{
+    qDebug() << "Loading device states from database...";
+    
+    QStringList roomNames = {"livingroom", "bedroom", "kitchen", "bathroom", "study"};
+    
+    for (const QString& roomName : roomNames) {
+        // 从数据库加载该房间的设备状态
+        QVariantList savedStates = m_sqlConnect.loadDeviceList(roomName);
+        
+        if (savedStates.isEmpty()) {
+            qDebug() << "No saved states for room:" << roomName;
+            continue;
+        }
+        
+        // 获取当前房间的设备列表
+        QVariantMap roomData = m_roomData[roomName];
+        QVariantList deviceList = roomData["deviceList"].toList();
+        
+        // 遍历保存的状态，更新设备列表
+        for (const QVariant& stateVariant : savedStates) {
+            QVariantMap state = stateVariant.toMap();
+            QString deviceId = state["deviceId"].toString();
+            bool isOn = state["isOn"].toBool();
+            int centertext = state["centertext"].toInt();
+            
+            // 在设备列表中查找匹配的设备
+            for (int i = 0; i < deviceList.size(); ++i) {
+                QVariantMap device = deviceList[i].toMap();
+                if (device["deviceId"] == deviceId) {
+                    // 更新设备状态
+                    device["isOn"] = isOn;
+                    device["centertext"] = centertext;
+                    deviceList[i] = device;
+                    qDebug() << "Loaded state for" << roomName << deviceId 
+                             << "isOn:" << isOn << "centertext:" << centertext;
+                    break;
+                }
+            }
+        }
+        
+        // 更新房间数据
+        roomData["deviceList"] = deviceList;
+        m_roomData[roomName] = roomData;
+    }
+    
+    qDebug() << "Device states loaded from database successfully";
+}
+
 
 // 更新设备数据
 void GlobalDataManager::updateDevicedata(const QString& roomName, const QVariantMap& state)
@@ -188,6 +241,9 @@ void GlobalDataManager::updateDevicedata(const QString& roomName, const QVariant
                 deviceList[i] = device;
                 roomData["deviceList"] = deviceList;
                 m_roomData[roomName] = roomData;
+                
+                // 保存设备状态到数据库
+                m_sqlConnect.saveDeviceList(roomName, deviceList);
                 break;
             }
         }
@@ -333,6 +389,10 @@ void GlobalDataManager::setDeviceAttributes(const QString& roomName, const QStri
         //qDebug() << "deviceList:" << deviceList;
         // 设置设备列表
         m_roomData[roomName]["deviceList"] = deviceList;
+        
+        // 保存设备状态到数据库
+        m_sqlConnect.saveDeviceList(roomName, deviceList);
+        
         //qDebug() << "m_roomData[roomName][\"deviceList\"]:" << m_roomData[roomName]["deviceList"];
         // 发送信号
         //if (roomName == "livingroom") emit livingroomDataChanged();

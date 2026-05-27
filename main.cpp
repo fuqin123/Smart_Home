@@ -6,6 +6,10 @@
 #include <QtMultimedia/QtMultimedia>
 #include <QDebug>
 #include <QFont>
+#include <QScreen>
+#include <QDateTime>
+#include <QTimer>
+#include <QPixmap>
 #include <QCameraInfo>
 #include "navigationcontroller.h"
 #include "GlobalDataManager.h"
@@ -54,5 +58,28 @@ int main(int argc, char *argv[])
     const QUrl url(QStringLiteral("qrc:/main.qml"));
     engine.load(url);
 
+    /*
+    // 等待界面完全加载并渲染完成后截图（延迟1秒）
+    QTimer::singleShot(1000, &app, [&app]() {
+        QScreen *screen = app.primaryScreen();
+        if (screen) {
+            QPixmap screenshot = screen->grabWindow(0);
+            if (!screenshot.isNull()) {
+                // 保存截图，文件名带时间戳
+                QString fileName = QString("screenshot_%1.png")
+                                   .arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
+                if (screenshot.save(fileName, "PNG")) {
+                    qDebug() << "Initial screenshot saved:" << fileName;
+                } else {
+                    qWarning() << "Failed to save screenshot";
+                }
+            } else {
+                qWarning() << "Failed to grab screenshot";
+            }
+        } else {
+            qWarning() << "No screen available";
+        }
+    });
+    */
     return app.exec();
 }
